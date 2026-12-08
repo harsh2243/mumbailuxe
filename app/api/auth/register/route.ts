@@ -59,11 +59,32 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
-    return NextResponse.json(
-      {
-        error: "Unable to create account right now. Please check database configuration and try again.",
-      },
-      { status: 500 }
-    );
+
+    const msg = String(error?.message || "");
+    const lower = msg.toLowerCase();
+    let userMessage =
+      "Unable to create account right now. Please check database configuration and try again.";
+
+    if (lower.includes("mongodb_uri") && lower.includes("missing")) {
+      userMessage =
+        "Database not configured: MONGODB_URI environment variable is missing in Vercel Project Settings.";
+    } else if (lower.includes("bad auth") || lower.includes("authentication failed")) {
+      userMessage =
+        "Database authentication failed: Check MONGODB_URI password in Vercel (remove any < > angle brackets around password).";
+    } else if (
+      error?.name === "MongooseServerSelectionError" ||
+      lower.includes("server selection") ||
+      lower.includes("timed out") ||
+      lower.includes("whitelist") ||
+      lower.includes("econnrefused")
+    ) {
+      userMessage =
+        "Cannot connect to MongoDB Atlas from server. Enable 0.0.0.0/0 (Allow Access from Anywhere) in MongoDB Atlas -> Network Access.";
+    } else if (lower.includes("uri") || lower.includes("scheme") || lower.includes("enotfound")) {
+      userMessage =
+        "Invalid MONGODB_URI format in environment variables. Verify your MongoDB Atlas connection string.";
+    }
+
+    return NextResponse.json({ error: userMessage }, { status: 500 });
   }
 }
