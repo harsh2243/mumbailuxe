@@ -3,6 +3,8 @@ import Image from "next/image";
 import connectDB from "@/lib/mongodb";
 import Area from "@/models/Area";
 import Hotel from "@/models/Hotel";
+
+export const dynamic = "force-dynamic";
 import { formatINR } from "@/lib/utils";
 import HomeHeroSearch from "@/components/home/HomeHeroSearch";
 import HomeSubcityDirectory from "@/components/home/HomeSubcityDirectory";

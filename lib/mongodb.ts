@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
+// Ensure all Mongoose schemas are registered in serverless cold starts before any .populate() runs
+import "@/models";
 
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/mumbai_hotel_booking";
-
-if (!MONGODB_URI) {
-  throw new Error("Please define the MONGODB_URI environment variable inside .env.local");
-}
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  (process.env.VERCEL ? "" : "mongodb://127.0.0.1:27017/mumbai_hotel_booking");
 
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -16,7 +16,7 @@ declare global {
   var mongooseCache: MongooseCache | undefined;
 }
 
-let cached: MongooseCache = global.mongooseCache || {
+const cached: MongooseCache = global.mongooseCache || {
   conn: null,
   promise: null,
 };
@@ -26,6 +26,12 @@ if (!global.mongooseCache) {
 }
 
 export async function connectDB(): Promise<typeof mongoose> {
+  if (!MONGODB_URI) {
+    throw new Error(
+      "MONGODB_URI environment variable is missing. Set it in Vercel Project Settings -> Environment Variables."
+    );
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
@@ -34,7 +40,7 @@ export async function connectDB(): Promise<typeof mongoose> {
     const opts: mongoose.ConnectOptions = {
       bufferCommands: false,
       maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 8000,
     };
 
     cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongooseInstance) => {

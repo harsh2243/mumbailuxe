@@ -30,16 +30,22 @@ export default function RegisterPage() {
     }
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone: phoneCheck.formatted || phone, password }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: normalizedEmail,
+          phone: phoneCheck.formatted || phone.trim(),
+          password,
+        }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data.error || "Registration failed");
+        setError(data.error || `Registration failed (status ${res.status})`);
         setIsLoading(false);
         return;
       }
@@ -47,7 +53,7 @@ export default function RegisterPage() {
       // Automatically sign in upon successful registration
       const signInResult = await signIn("credentials", {
         redirect: false,
-        email,
+        email: normalizedEmail,
         password,
       });
 

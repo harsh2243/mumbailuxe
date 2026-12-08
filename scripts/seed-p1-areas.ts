@@ -16,8 +16,8 @@ dotenv.config();
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/mumbai_hotel_booking";
 
 async function seedP1Areas() {
-  console.log("Connecting to MongoDB:", MONGODB_URI);
-  await mongoose.connect(MONGODB_URI);
+  console.log("Connecting to MongoDB...");
+  await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
   console.log("Connected to MongoDB successfully.");
 
   // 1. Seed / Upsert the 6 Subcities as Hub Areas

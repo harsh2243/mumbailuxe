@@ -51,10 +51,18 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error: unknown) {
+  } catch (error: any) {
     console.error("Registration error:", error);
+    if (error?.code === 11000) {
+      return NextResponse.json(
+        { error: "An account with this email address already exists." },
+        { status: 409 }
+      );
+    }
     return NextResponse.json(
-      { error: "Internal server error. Please try again later." },
+      {
+        error: "Unable to create account right now. Please check database configuration and try again.",
+      },
       { status: 500 }
     );
   }

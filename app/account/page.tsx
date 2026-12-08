@@ -1,6 +1,8 @@
 import { requireUser } from "@/lib/auth-helpers";
 import connectDB from "@/lib/mongodb";
 import Booking from "@/models/Booking";
+import "@/models/Hotel";
+import "@/models/Room";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import UserBookingsList from "@/components/account/UserBookingsList";

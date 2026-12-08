@@ -16,8 +16,8 @@ import Room from "../models/Room";
 import Booking from "../models/Booking";
 
 async function seed() {
-  console.log("Connecting to MongoDB for seeding:", MONGODB_URI);
-  await mongoose.connect(MONGODB_URI);
+  console.log("Connecting to MongoDB for seeding...");
+  await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
   console.log("MongoDB connection established.");
 
   // Clear existing data for fresh initial seed

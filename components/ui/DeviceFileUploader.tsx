@@ -78,7 +78,9 @@ export function DeviceFileUploader({
     onChange("");
   };
 
-  const isPdf = value?.toLowerCase().endsWith(".pdf");
+  const isPdf =
+    value?.toLowerCase().endsWith(".pdf") ||
+    value?.startsWith("data:application/pdf");
 
   return (
     <div className="space-y-1.5">

@@ -6,3 +6,4 @@ export * from "./Booking";
 export * from "./Review";
 export * from "./Enquiry";
 export * from "./AuditLog";
+export * from "./PartnerApplication";
